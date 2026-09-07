@@ -1,0 +1,7 @@
+kernel,size,time_ms,bandwidth_gbps_or_gflops,notes
+vector_add,1000000,1.1480,10.45,3.6% of 288 GB/s peak; correct=yes
+vector_add,10000000,0.6097,196.82,68.3% of 288 GB/s peak; correct=yes
+vector_add,100000000,4.6466,258.25,89.7% of 288 GB/s peak; correct=yes
+matrix_mul_naive,64x64,0.9288,0.56,0.006% of 9846 GFLOPS peak; correct=yes
+matrix_mul_naive,1024x1024,3.7378,574.53,5.835% of 9846 GFLOPS peak; correct=n/a
+matrix_mul_naive,2048x2048,29.0997,590.38,5.996% of 9846 GFLOPS peak; correct=n/a

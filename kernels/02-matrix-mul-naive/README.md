@@ -1,0 +1,61 @@
+# Matrix Multiply (Naive)
+
+## Problem
+
+Compute `matrixResult = matrixA * matrixB` for square matrices, one thread
+per output element.
+
+## Design decisions
+
+2D grid and 2D thread blocks, block size 16x16 (256 threads, still a warp
+multiple). `row` comes from `blockIdx.y`/`threadIdx.y`, `col` from
+`blockIdx.x`/`threadIdx.x`, matching how the matrices are laid out in memory
+(row-major) and how the problem is naturally indexed — this is the standard
+approach for 2D data in PMPP Chapter 3. Each thread computes one output
+element by looping over `k` and accumulating into a local register, so the
+inner loop never touches global memory more than the two reads per
+iteration it needs.
+
+## Complexity
+
+Compute-bound in theory, memory-bound in practice. The raw FLOP count is
+`2*N^3` against `N^2` unique input elements, which looks like it should
+favor compute. But this kernel does no data reuse — every thread
+independently re-reads a full row of `matrixA` and a full column of
+`matrixB` from global memory, so each element of `matrixA` gets read `N`
+times and each element of `matrixB` gets read `N` times, once per output
+element that needs it. There's no shared memory tiling to cut that down, so
+the achieved performance tracks memory traffic rather than the theoretical
+FLOP count, which is exactly what the results below show.
+
+## Results
+
+Measured on this machine (RTX 3060 Laptop GPU, see [`docs/hardware.md`](../../docs/hardware.md)
+for peak calculations), from `benchmarks/results/baseline.csv`. 64x64 is a
+correctness check against a CPU reference, not a throughput measurement.
+
+| Size | Time | GFLOPS | % of peak (9846 GFLOPS) | Correct |
+|---|---|---|---|---|
+| 64x64 | 0.93 ms | 0.56 | 0.006% | yes (CPU-verified) |
+| 1024x1024 | 3.74 ms | 574.53 | 5.8% | not checked (too slow on CPU) |
+| 2048x2048 | 29.10 ms | 590.38 | 6.0% | not checked (too slow on CPU) |
+
+GFLOPS barely moves between 1024 and 2048 — it plateaus instead of climbing
+toward the compute ceiling as problem size grows. That's consistent with the
+memory-bound diagnosis above: doubling `N` doesn't change the ratio of
+redundant reads to useful work, so there's no reason to expect GFLOPS to
+scale.
+
+## What could be optimized next
+
+Shared memory tiling is the obvious next step: load square tiles of
+`matrixA` and `matrixB` into shared memory once per block and have every
+thread in the block reuse them, instead of every thread hitting global
+memory independently. That directly attacks the redundant-read problem
+described above and should move this kernel from memory-bound toward
+compute-bound.
+
+## References
+
+- PMPP Chapter 3: Multidimensional Grids and Data
+- CUDA C++ Programming Guide §2: Programming Model

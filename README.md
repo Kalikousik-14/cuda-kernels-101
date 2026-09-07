@@ -1,0 +1,15 @@
+# cuda-kernels-101
+
+Hardware: NVIDIA GeForce RTX 3060 Laptop GPU, 6 GB VRAM, sm_86 (Ampere)
+
+This is a set of CUDA kernels built and benchmarked from scratch, with
+performance measured on this specific GPU rather than assumed from theory.
+Every kernel folder has its own README with design reasoning and real
+timing/throughput numbers from this machine. See
+[`docs/hardware.md`](docs/hardware.md) for the full hardware spec and how
+the theoretical peak numbers used throughout this repo are derived.
+
+| Kernel | Description |
+|---|---|
+| [`kernels/01-vector-add`](kernels/01-vector-add) | Element-wise addition of two large arrays |
+| [`kernels/02-matrix-mul-naive`](kernels/02-matrix-mul-naive) | Square matrix multiplication, one thread per output element, no shared memory tiling |

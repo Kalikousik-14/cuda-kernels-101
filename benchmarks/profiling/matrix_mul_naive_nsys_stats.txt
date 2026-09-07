@@ -1,0 +1,49 @@
+matrixSize=64  time=0.7709 ms  GFLOPS=0.68  correct=yes
+matrixSize=1024  time=3.7430 ms  GFLOPS=573.73
+matrixSize=2048  time=28.9000 ms  GFLOPS=594.46
+Collecting data...
+Generating '/tmp/nsys-report-5a08.qdstrm'
+SKIPPED: /home/kousik/cuda-kernels-101/benchmarks/profiling/matrix_mul_naive_nsys.sqlite does not contain NV Tools Extension (NVTX) data.
+SKIPPED: /home/kousik/cuda-kernels-101/benchmarks/profiling/matrix_mul_naive_nsys.sqlite does not contain CUDA kernel data.
+SKIPPED: /home/kousik/cuda-kernels-101/benchmarks/profiling/matrix_mul_naive_nsys.sqlite does not contain GPU memory data.
+SKIPPED: /home/kousik/cuda-kernels-101/benchmarks/profiling/matrix_mul_naive_nsys.sqlite does not contain GPU memory data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)           Name         
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  ----------------------
+     76.0        606296889         11  55117899.0  51663173.0      2409  101852164   45853244.2  poll                  
+     21.0        167498467        548    305654.1     11755.5      2092   20440967    1336560.1  ioctl                 
+      2.4         18912200          3   6304066.7    525253.0    205971   18180976   10286944.0  fread                 
+      0.2          1720962         33     52150.4      6643.0      2612     511365     134187.1  fopen                 
+      0.1           979058          4    244764.5    112085.0     84851     670037     284015.7  sem_timedwait         
+      0.1           719391          1    719391.0    719391.0    719391     719391          0.0  pthread_join          
+      0.1           694155          4    173538.8    188234.5    122742     194944      34237.6  pthread_create        
+      0.1           521644         22     23711.1     20552.5      4633     107027      21636.3  mmap                  
+      0.0           295129         15     19675.3      2888.0      1449     182735      46869.4  fclose                
+      0.0           221461          1    221461.0    221461.0    221461     221461          0.0  pthread_cond_wait     
+      0.0           139436          5     27887.2     29267.0      1796      46839      16363.2  write                 
+      0.0            94577          1     94577.0     94577.0     94577      94577          0.0  fgets                 
+      0.0            40054          4     10013.5      9919.5      7153      13062       2554.5  pipe2                 
+      0.0            38054          3     12684.7      2664.0      2653      32737      17365.8  pthread_cond_broadcast
+      0.0            37257          4      9314.3      8520.5      7980      12236       1982.4  open                  
+      0.0            11470          5      2294.0      2194.0      1776       2836        421.4  read                  
+      0.0             8634          5      1726.8      1725.0      1092       2296        505.4  fcntl                 
+      0.0             6460          2      3230.0      3230.0      2388       4072       1190.8  fwrite                
+[5/8] Executing 'cuda_api_sum' stats report
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)   Med (ns)   Min (ns)  Max (ns)   StdDev (ns)           Name         
+ --------  ---------------  ---------  ----------  ---------  --------  ---------  -----------  ----------------------
+     74.2        219918011          9  24435334.6   534224.0      2071  215716597   71731432.2  cudaMalloc            
+     13.0         38453731          9   4272636.8  1450906.0     52125   23318299    7389785.8  cudaMemcpy            
+     11.4         33655987          3  11218662.3  4011526.0     34492   29609969   16050991.3  cudaEventSynchronize  
+      0.9          2552036          9    283559.6   314589.0      3275     498027     177266.6  cudaFree              
+      0.3           873436          3    291145.3    44237.0     40931     788268     430524.0  cudaLaunchKernel      
+      0.2           701384          6    116897.3     3132.5       673     687078     279340.9  cudaEventCreate       
+      0.0            69217          6     11536.2    10765.5      7245      21093       5075.4  cudaEventRecord       
+      0.0            18785          6      3130.8     1479.5       336       8439       3522.2  cudaEventDestroy      
+      0.0              918          1       918.0      918.0       918        918          0.0  cuModuleGetLoadingMode
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+Generated:
+    /home/kousik/cuda-kernels-101/benchmarks/profiling/matrix_mul_naive_nsys.nsys-rep
+    /home/kousik/cuda-kernels-101/benchmarks/profiling/matrix_mul_naive_nsys.sqlite
