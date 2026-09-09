@@ -1,7 +1,13 @@
 kernel,size,time_ms,bandwidth_gbps_or_gflops,notes
-vector_add,1000000,1.1480,10.45,3.6% of 288 GB/s peak; correct=yes
-vector_add,10000000,0.6097,196.82,68.3% of 288 GB/s peak; correct=yes
-vector_add,100000000,4.6466,258.25,89.7% of 288 GB/s peak; correct=yes
-matrix_mul_naive,64x64,0.9288,0.56,0.006% of 9846 GFLOPS peak; correct=yes
-matrix_mul_naive,1024x1024,3.7378,574.53,5.835% of 9846 GFLOPS peak; correct=n/a
-matrix_mul_naive,2048x2048,29.0997,590.38,5.996% of 9846 GFLOPS peak; correct=n/a
+vector_add,1000000,1.0953,10.96,3.8% of 288 GB/s peak; correct=yes
+vector_add,10000000,0.4995,240.23,83.4% of 288 GB/s peak; correct=yes
+vector_add,100000000,4.5377,264.45,91.8% of 288 GB/s peak; correct=yes
+matrix_mul_naive,64x64,0.9155,0.57,0.006% of 9846 GFLOPS peak; correct=yes
+matrix_mul_naive,1024x1024,3.6142,594.18,6.035% of 9846 GFLOPS peak; correct=n/a
+matrix_mul_naive,2048x2048,28.3673,605.62,6.151% of 9846 GFLOPS peak; correct=n/a
+matrix_mul_tiled_tile16,256x256,0.9620,34.88,0.354% of 9846 GFLOPS peak; correct=yes
+matrix_mul_tiled_tile16,1024x1024,2.7668,776.16,7.883% of 9846 GFLOPS peak; correct=n/a
+matrix_mul_tiled_tile16,2048x2048,21.5505,797.19,8.097% of 9846 GFLOPS peak; correct=n/a
+matrix_mul_tiled_tile32,256x256,0.1410,237.99,2.417% of 9846 GFLOPS peak; correct=yes
+matrix_mul_tiled_tile32,1024x1024,3.1389,684.16,6.949% of 9846 GFLOPS peak; correct=n/a
+matrix_mul_tiled_tile32,2048x2048,24.0244,715.10,7.263% of 9846 GFLOPS peak; correct=n/a

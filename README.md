@@ -13,3 +13,4 @@ the theoretical peak numbers used throughout this repo are derived.
 |---|---|
 | [`kernels/01-vector-add`](kernels/01-vector-add) | Element-wise addition of two large arrays |
 | [`kernels/02-matrix-mul-naive`](kernels/02-matrix-mul-naive) | Square matrix multiplication, one thread per output element, no shared memory tiling |
+| [`kernels/03-matrix-mul-tiled`](kernels/03-matrix-mul-tiled) | Square matrix multiplication with shared memory tiling, TILE=16 and TILE=32 compared |

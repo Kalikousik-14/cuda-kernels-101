@@ -8,6 +8,7 @@ Everything in this repo is measured on one machine:
 - SMs: 30, 128 FP32 cores per SM → 3840 CUDA cores
 - Base clock (queried via `cudaGetDeviceProperties`): 1282 MHz
 - Memory: GDDR6, 192-bit bus, 6001 MHz (driver-reported)
+- L2 cache: 3 MB (3,145,728 bytes, queried via `cudaGetDeviceProperties`)
 - Power limit: 100 W (this is a TGP-limited mobile part, not the desktop RTX 3060)
 - Environment: WSL2 on Windows, driver 596.49, CUDA toolkit 12.6
 
@@ -62,12 +63,12 @@ against the 9846 GFLOPS compute ceiling. Which ceiling applies depends on the
 kernel's arithmetic intensity — see each kernel's README for that
 classification.
 
-## Profiling limitations
+## Profiling
 
-`ncu` and `nsys` are both installed (CUDA 12.6 toolkit) but neither gives full
-GPU-level counter data in this WSL2 setup — `ncu` fails with
-`ERR_NVGPUCTRPERM` (no permission to read GPU performance counters), and
-`nsys` skips CUDA kernel/memory trace sections entirely. Details and what
-partial data I could capture are in `benchmarks/profiling/README.md`. All
-numbers in this repo come from `cudaEvent_t` wall-clock timing, not from a
-profiler.
+`ncu` and `nsys` both work on this machine now, though each needed its own
+fix to get there — a Windows-side permission setting for `ncu`, and a newer
+`nsys` build for the WSL2 GPU-trace bug. Full story in
+`benchmarks/profiling/README.md`. The bandwidth and GFLOPS numbers in this
+repo still come from `cudaEvent_t` wall-clock timing, not the profiler —
+that hasn't changed, but real counter data is now available to check those
+numbers against where it matters.

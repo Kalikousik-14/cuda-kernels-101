@@ -9,15 +9,17 @@ ARCH="sm_86"
 BANDWIDTH_PEAK_GBPS=288
 COMPUTE_PEAK_GFLOPS=9846
 
-# Each entry: kernel_dir:source_file:binary_name
-# To add a new kernel, add a line here. The kernel's stdout must print one
-# line per test case in the form:
-#   <sizeLabel>=<value>  time=<ms> ms  <metricName>=<value> [GB/s]  [correct=yes|no]
-# where metricName is "bandwidth" or "GFLOPS" (case-sensitive) so this script
-# knows which theoretical peak to compare against.
+# kernel_dir:source_file:binary_name — add a line per new kernel.
+# stdout needs one line per test case, roughly:
+#   <label>=<value>  [tile=<N>]  time=<ms> ms  <metric>=<value> [GB/s]  [correct=yes|no]
+# metric has to be "bandwidth" or "GFLOPS" (case matters) — that's how the
+# script picks which peak to check against. tile=<N> is optional, only
+# needed for GFLOPS kernels with more than one config (e.g. tile sizes),
+# so their rows don't overwrite each other in the CSV.
 KERNELS=(
     "01-vector-add:vector_add.cu:vector_add"
     "02-matrix-mul-naive:matrix_mul_naive.cu:matrix_mul_naive"
+    "03-matrix-mul-tiled:matrix_mul_tiled.cu:matrix_mul_tiled"
 )
 
 mkdir -p "$SCRIPT_DIR/results"
@@ -44,13 +46,16 @@ for entry in "${KERNELS[@]}"; do
             percent=$(awk "BEGIN { printf \"%.1f\", ($metric/$BANDWIDTH_PEAK_GBPS)*100 }")
             echo "$binary_name,$size,$time_ms,$metric,${percent}% of ${BANDWIDTH_PEAK_GBPS} GB/s peak; correct=$correct" >> "$RESULTS_CSV"
 
-        elif [[ "$line" =~ ^[a-zA-Z]+=([0-9]+)[[:space:]]+time=([0-9.]+)[[:space:]]*ms[[:space:]]+GFLOPS=([0-9.]+)([[:space:]]+correct=([a-z]+))? ]]; then
+        elif [[ "$line" =~ ^[a-zA-Z]+=([0-9]+)[[:space:]]+(tile=([0-9]+)[[:space:]]+)?time=([0-9.]+)[[:space:]]*ms[[:space:]]+GFLOPS=([0-9.]+)([[:space:]]+correct=([a-z]+))? ]]; then
             size="${BASH_REMATCH[1]}"
-            time_ms="${BASH_REMATCH[2]}"
-            metric="${BASH_REMATCH[3]}"
-            correct="${BASH_REMATCH[5]:-n/a}"
+            tile="${BASH_REMATCH[3]}"
+            time_ms="${BASH_REMATCH[4]}"
+            metric="${BASH_REMATCH[5]}"
+            correct="${BASH_REMATCH[7]:-n/a}"
+            kernel_label="$binary_name"
+            [[ -n "$tile" ]] && kernel_label="${binary_name}_tile${tile}"
             percent=$(awk "BEGIN { printf \"%.3f\", ($metric/$COMPUTE_PEAK_GFLOPS)*100 }")
-            echo "$binary_name,${size}x${size},$time_ms,$metric,${percent}% of ${COMPUTE_PEAK_GFLOPS} GFLOPS peak; correct=$correct" >> "$RESULTS_CSV"
+            echo "$kernel_label,${size}x${size},$time_ms,$metric,${percent}% of ${COMPUTE_PEAK_GFLOPS} GFLOPS peak; correct=$correct" >> "$RESULTS_CSV"
         fi
     done <<< "$output"
 done

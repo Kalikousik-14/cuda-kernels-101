@@ -40,6 +40,7 @@
 *.app
 kernels/*/vector_add
 kernels/*/matrix_mul_naive
+kernels/*/matrix_mul_tiled
 kernels/*/*.o
 
 # Nsight exports regenerable from .nsys-rep

@@ -1,32 +1,36 @@
 ## Profiling status on this machine
 
-`nsys` and `ncu` are both installed (CUDA 12.6 toolkit), but neither gives full
-GPU-level data in this WSL2 setup:
+Both `ncu` and `nsys` work now, but getting there took two separate fixes —
+they were blocked for different reasons.
 
-- `ncu --set basic ./vector_add` fails with `ERR_NVGPUCTRPERM` — the user does
-  not have permission to access GPU performance counters. This normally needs
-  either running as root or setting `NVreg_RestrictProfilingToAdminUsers=0` on
-  the NVIDIA kernel module. Under WSL2 the driver is owned by the Windows
-  host, so this isn't something I can fix from inside the Linux side without
-  changing Windows-level driver settings.
-- `nsys profile` runs and produces a report, but `cuda_gpu_kern_sum`,
-  `cuda_gpu_mem_time_sum`, and `cuda_gpu_mem_size_sum` are all skipped —
-  "does not contain CUDA kernel data." `nsys status -e` confirms system-wide
-  profiling is disabled in this environment (`CPU Profiling Environment
-  (system-wide): Fail`).
+**`ncu`** failed with `ERR_NVGPUCTRPERM` at first — no permission to read GPU
+performance counters. That's not fixable from inside WSL2 with a modprobe
+option like on native Linux, since the driver here is owned by the Windows
+host. The actual fix: on Windows, open NVIDIA Control Panel → Desktop menu →
+enable "Developer Settings" → "Manage GPU Performance Counters" → allow
+access to all users. After that, `ncu --set basic ./vector_add` runs clean
+and returns real counters (memory throughput, compute throughput, occupancy,
+register usage, all of it).
 
-What `nsys` does capture is the CPU-side CUDA API trace (`cuda_api_sum`,
-`osrt_sum`) — timings for `cudaMalloc`, `cudaMemcpy`, `cudaLaunchKernel`,
-etc. Those are saved as text in this folder:
+**`nsys`** needed a different fix. The default `nsys` on PATH is version
+2024.5.1, bundled with the CUDA 12.6 toolkit, and it still can't capture
+GPU-side data even with the `ncu` permission fixed — every run prints
+`SKIPPED: does not contain CUDA kernel data`. That's a known WSL2-specific
+bug: CUPTI's GPU↔CPU timestamp conversion breaks under WSL2's virtualized
+clocks, and it wasn't fixed until Nsight Systems 2024.7+. There's a newer
+build already on this machine that isn't on PATH:
+`/opt/nvidia/nsight-systems/2025.6.3/bin/nsys`. That one captures real
+kernel timing and memcpy breakdowns. Use that path instead of the bare
+`nsys` command until PATH gets updated to point at it.
 
-- `vector_add_nsys_stats.txt`
-- `matrix_mul_naive_nsys_stats.txt`
+Older logs in this folder (`vector_add_nsys_stats.txt`,
+`matrix_mul_naive_nsys_stats.txt`) are from before either fix, so they only
+have CPU-side API timing (`cuda_api_sum`, `osrt_sum`) — no kernel data. Kept
+them as-is rather than rewriting history; they're dated by what worked at
+the time. New profiling runs should use the working setup above and land in
+this folder as fresh logs.
 
-No kernel-level occupancy, achieved-bandwidth-%, or SM-utilization numbers
-are in this repo, because I couldn't actually measure them here. The
-bandwidth and GFLOPS numbers in the kernel READMEs come from `cudaEvent_t`
-wall-clock timing around the kernel launch, not from the profiler.
-
-If I get GPU counter access working later (likely means running native
-Linux, or finding the right WSL2/driver permission flag), I'll add real
-`ncu` output here instead of this note.
+The bandwidth and GFLOPS numbers in the kernel READMEs still come from
+`cudaEvent_t` wall-clock timing, not from the profiler — that part hasn't
+changed. What's new is that `ncu`/`nsys` can now confirm or challenge those
+numbers with real hardware counters instead of guesses.

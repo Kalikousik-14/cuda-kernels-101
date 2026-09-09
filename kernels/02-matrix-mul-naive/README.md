@@ -55,6 +55,12 @@ memory independently. That directly attacks the redundant-read problem
 described above and should move this kernel from memory-bound toward
 compute-bound.
 
+See [`kernels/03-matrix-mul-tiled`](../03-matrix-mul-tiled) for the result —
+tiling does help, but only about 1.2-1.3x here, well short of the 3-4x a
+textbook would predict. The likely reason is this GPU's 3 MB L2 cache
+already absorbing some of the naive kernel's redundant reads; see that
+kernel's README for the full reasoning.
+
 ## References
 
 - PMPP Chapter 3: Multidimensional Grids and Data
