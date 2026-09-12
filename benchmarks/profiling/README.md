@@ -34,3 +34,10 @@ The bandwidth and GFLOPS numbers in the kernel READMEs still come from
 `cudaEvent_t` wall-clock timing, not from the profiler — that part hasn't
 changed. What's new is that `ncu`/`nsys` can now confirm or challenge those
 numbers with real hardware counters instead of guesses.
+
+First real payoff: `transpose_naive_ncu.txt`, `transpose_coalesced_ncu.txt`,
+and `transpose_coalesced_bank_conflicts_ncu.txt` (from
+`kernels/05-transpose-coalesced`) show the shared-memory bank-conflict
+counter directly — the unpadded tile has about 200x more load conflicts
+than the padded one. That's the first number in this repo measured with a
+real hardware counter instead of inferred from timing alone.

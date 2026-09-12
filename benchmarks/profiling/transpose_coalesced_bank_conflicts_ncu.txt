@@ -1,0 +1,69 @@
+==PROF== Connected to process 27026 (/home/kousik/cuda-kernels-101/kernels/05-transpose-coalesced/transpose_coalesced)
+==PROF== Profiling "transposeCoalesced" - 0 (1/6): 0%....50%....100% - 1 pass
+==PROF== Profiling "transposeCoalesced" - 1 (2/6): 0%....50%....100% - 1 pass
+==PROF== Profiling "transposeCoalesced" - 2 (3/6): 0%....50%....100% - 1 pass
+==PROF== Profiling "transposeCoalesced" - 3 (4/6): 0%....50%....100% - 1 pass
+==PROF== Profiling "transposeCoalesced" - 4 (5/6): 0%....50%....100% - 1 pass
+==PROF== Profiling "transposeCoalesced" - 5 (6/6): 0%....50%....100% - 1 pass
+size=256  pad=1  time=651.3757 ms  bandwidth=0.00 GB/s  correct=yes
+size=4096  pad=1  time=13.0617 ms  bandwidth=10.28 GB/s
+size=8192  pad=1  time=17.0225 ms  bandwidth=31.54 GB/s
+size=256  pad=0  time=8.6648 ms  bandwidth=0.06 GB/s  correct=yes
+size=4096  pad=0  time=9.7877 ms  bandwidth=13.71 GB/s
+size=8192  pad=0  time=13.7886 ms  bandwidth=38.94 GB/s
+==PROF== Disconnected from process 27026
+[27026] transpose_coalesced@127.0.0.1
+  void transposeCoalesced<32, 1>(const float *, float *, int, int) (8, 8, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                        0
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                        0
+    -------------------------------------------------------- ----------- ------------
+
+  void transposeCoalesced<32, 1>(const float *, float *, int, int) (128, 128, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                    76418
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                    89940
+    -------------------------------------------------------- ----------- ------------
+
+  void transposeCoalesced<32, 1>(const float *, float *, int, int) (256, 256, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                   309702
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                   364851
+    -------------------------------------------------------- ----------- ------------
+
+  void transposeCoalesced<32, 0>(const float *, float *, int, int) (8, 8, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                    63488
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                        0
+    -------------------------------------------------------- ----------- ------------
+
+  void transposeCoalesced<32, 0>(const float *, float *, int, int) (128, 128, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                 16291437
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                    85592
+    -------------------------------------------------------- ----------- ------------
+
+  void transposeCoalesced<32, 0>(const float *, float *, int, int) (256, 256, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum                 65163235
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum                   359759
+    -------------------------------------------------------- ----------- ------------
+
