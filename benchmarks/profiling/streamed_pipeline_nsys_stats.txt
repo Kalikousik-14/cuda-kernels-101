@@ -1,0 +1,19 @@
+
+
+Processing [streamed_pipeline_nsys.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                         Name                       
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  --------------------------------------------------
+    100.0        887374327        180  4929857.4  3006070.5    124597  34152329    7404021.4  polynomialKernel(const float *, float *, int, int)
+
+Processing [streamed_pipeline_nsys.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/cuda_gpu_mem_time_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  ---------  ---------  --------  --------  -----------  ----------------------------
+     50.1       1154646491    180  6414702.7  4346216.0   2503499  25278346    5715373.7  [CUDA memcpy Device-to-Host]
+     49.9       1149481941    180  6386010.8  4593781.5   2500849  25963617    5622374.2  [CUDA memcpy Host-to-Device]
+
