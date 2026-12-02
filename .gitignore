@@ -43,6 +43,11 @@ kernels/*/matrix_mul_naive
 kernels/*/matrix_mul_tiled
 kernels/*/transpose_naive
 kernels/*/transpose_coalesced
+kernels/*/parallel_sum_naive
+kernels/*/parallel_sum_warp
+kernels/*/histogram_atomic
+kernels/*/softmax_1d
+kernels/*/streamed_pipeline
 kernels/*/*.o
 
 # Nsight exports regenerable from .nsys-rep

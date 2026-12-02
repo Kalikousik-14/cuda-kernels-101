@@ -11,17 +11,21 @@ COMPUTE_PEAK_GFLOPS=9846
 
 # kernel_dir:source_file:binary_name — add a line per new kernel.
 # stdout needs one line per test case, roughly:
-#   <label>=<value>  [tile=<N> | pad=<N>]  time=<ms> ms  <metric>=<value> [GB/s]  [correct=yes|no]
+#   <label>=<value>  [<tag>=<N> ...]  time=<ms> ms  <metric>=<value> [GB/s]  [correct=yes|no]
 # metric has to be "bandwidth" or "GFLOPS" (case matters) — that's how the
-# script picks which peak to check against. tile=<N> / pad=<N> are optional,
-# only needed for kernels with more than one config (tile size, padding),
-# so their rows don't overwrite each other in the CSV.
+# script picks which peak to check against. <tag>=<N> pairs (tile=16, pad=1,
+# streams=4, ...) are optional and get appended to the kernel name in the CSV
+# (matrix_mul_tiled_tile16), so different configs don't overwrite each other.
 KERNELS=(
     "01-vector-add:vector_add.cu:vector_add"
     "02-matrix-mul-naive:matrix_mul_naive.cu:matrix_mul_naive"
     "03-matrix-mul-tiled:matrix_mul_tiled.cu:matrix_mul_tiled"
     "04-transpose-naive:transpose_naive.cu:transpose_naive"
     "05-transpose-coalesced:transpose_coalesced.cu:transpose_coalesced"
+    "06-parallel-sum-naive:parallel_sum_naive.cu:parallel_sum_naive"
+    "07-parallel-sum-warp:parallel_sum_warp.cu:parallel_sum_warp"
+    "08-histogram-atomic:histogram_atomic.cu:histogram_atomic"
+    "09-softmax-1d:softmax_1d.cu:softmax_1d"
 )
 
 mkdir -p "$SCRIPT_DIR/results"
@@ -40,27 +44,26 @@ for entry in "${KERNELS[@]}"; do
     while IFS= read -r line; do
         [[ -z "$line" ]] && continue
 
-        if [[ "$line" =~ ^[a-zA-Z]+=([0-9]+)[[:space:]]+(pad=([0-9]+)[[:space:]]+)?time=([0-9.]+)[[:space:]]*ms[[:space:]]+bandwidth=([0-9.]+)[[:space:]]*GB/s([[:space:]]+correct=([a-z]+))? ]]; then
+        if [[ "$line" =~ ^[a-zA-Z]+=([0-9]+)[[:space:]]+(([a-zA-Z]+=[0-9]+[[:space:]]+)*)time=([0-9.]+)[[:space:]]*ms[[:space:]]+(bandwidth|GFLOPS)=([0-9.]+)[[:space:]]*(GB/s)?([[:space:]]+correct=([a-z]+))? ]]; then
             size="${BASH_REMATCH[1]}"
-            pad="${BASH_REMATCH[3]}"
+            tags="${BASH_REMATCH[2]}"
             time_ms="${BASH_REMATCH[4]}"
-            metric="${BASH_REMATCH[5]}"
-            correct="${BASH_REMATCH[7]:-n/a}"
-            kernel_label="$binary_name"
-            [[ -n "$pad" ]] && kernel_label="${binary_name}_pad${pad}"
-            percent=$(awk "BEGIN { printf \"%.1f\", ($metric/$BANDWIDTH_PEAK_GBPS)*100 }")
-            echo "$kernel_label,$size,$time_ms,$metric,${percent}% of ${BANDWIDTH_PEAK_GBPS} GB/s peak; correct=$correct" >> "$RESULTS_CSV"
+            metric_kind="${BASH_REMATCH[5]}"
+            metric="${BASH_REMATCH[6]}"
+            correct="${BASH_REMATCH[9]:-n/a}"
 
-        elif [[ "$line" =~ ^[a-zA-Z]+=([0-9]+)[[:space:]]+(tile=([0-9]+)[[:space:]]+)?time=([0-9.]+)[[:space:]]*ms[[:space:]]+GFLOPS=([0-9.]+)([[:space:]]+correct=([a-z]+))? ]]; then
-            size="${BASH_REMATCH[1]}"
-            tile="${BASH_REMATCH[3]}"
-            time_ms="${BASH_REMATCH[4]}"
-            metric="${BASH_REMATCH[5]}"
-            correct="${BASH_REMATCH[7]:-n/a}"
             kernel_label="$binary_name"
-            [[ -n "$tile" ]] && kernel_label="${binary_name}_tile${tile}"
-            percent=$(awk "BEGIN { printf \"%.3f\", ($metric/$COMPUTE_PEAK_GFLOPS)*100 }")
-            echo "$kernel_label,${size}x${size},$time_ms,$metric,${percent}% of ${COMPUTE_PEAK_GFLOPS} GFLOPS peak; correct=$correct" >> "$RESULTS_CSV"
+            for tag in $tags; do
+                kernel_label="${kernel_label}_${tag%%=*}${tag#*=}"
+            done
+
+            if [[ "$metric_kind" == "bandwidth" ]]; then
+                percent=$(awk "BEGIN { printf \"%.1f\", ($metric/$BANDWIDTH_PEAK_GBPS)*100 }")
+                echo "$kernel_label,$size,$time_ms,$metric,${percent}% of ${BANDWIDTH_PEAK_GBPS} GB/s peak; correct=$correct" >> "$RESULTS_CSV"
+            else
+                percent=$(awk "BEGIN { printf \"%.3f\", ($metric/$COMPUTE_PEAK_GFLOPS)*100 }")
+                echo "$kernel_label,${size}x${size},$time_ms,$metric,${percent}% of ${COMPUTE_PEAK_GFLOPS} GFLOPS peak; correct=$correct" >> "$RESULTS_CSV"
+            fi
         fi
     done <<< "$output"
 done
