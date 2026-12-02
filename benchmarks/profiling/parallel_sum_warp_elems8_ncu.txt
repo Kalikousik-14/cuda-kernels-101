@@ -1,0 +1,74 @@
+==PROF== Connected to process 12406 (/home/kousik/cuda-kernels-101/kernels/07-parallel-sum-warp/parallel_sum_warp)
+==PROF== Profiling "parallelSumWarp" - 0 (1/1): 0%....50%....100% - 14 passes
+elementCount=1048576  elems=1  time=0.6185 ms  bandwidth=6.78 GB/s  correct=yes
+elementCount=16777216  elems=1  time=0.6233 ms  bandwidth=107.67 GB/s  correct=yes
+elementCount=67108864  elems=1  time=1.6532 ms  bandwidth=162.37 GB/s  correct=yes
+elementCount=1048576  elems=8  time=0.5547 ms  bandwidth=7.56 GB/s  correct=yes
+elementCount=16777216  elems=8  time=0.7435 ms  bandwidth=90.26 GB/s  correct=yes
+elementCount=67108864  elems=8  time=0.9617 ms  bandwidth=279.13 GB/s  correct=yes
+==PROF== Disconnected from process 12406
+[12406] parallel_sum_warp@127.0.0.1
+  void parallelSumWarp<8>(const float *, float *, int) (32768, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.48
+    Elapsed Cycles                cycle       783083
+    Memory Throughput                 %        97.74
+    DRAM Throughput                   %        97.74
+    Duration                         us       957.92
+    L1/TEX Cache Throughput           %        34.07
+    L2 Cache Throughput               %        47.99
+    SM Active Cycles              cycle    820715.63
+    Compute (SM) Throughput           %        35.56
+    ----------------------- ----------- ------------
+
+    INF   The kernel is utilizing greater than 80.0% of the available compute or memory performance of the device. To   
+          further improve performance, work will likely need to be shifted from the most utilized to another unit.      
+          Start by analyzing DRAM in the Memory Workload Analysis section.                                              
+
+    Section: Warp State Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Warp Cycles Per Issued Instruction             cycle        52.41
+    Warp Cycles Per Executed Instruction           cycle        52.43
+    Avg. Active Threads Per Warp                                31.79
+    Avg. Not Predicated Off Threads Per Warp                    30.85
+    ---------------------------------------- ----------- ------------
+
+    WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could 
+          enable the rule to provide more guidance.                                                                     
+    ----- --------------------------------------------------------------------------------------------------------------
+    OPT   Est. Local Speedup: 84.31%                                                                                    
+          On average, each warp of this kernel spends 44.2 cycles being stalled waiting for a scoreboard dependency on  
+          a L1TEX (local, global, surface, texture) operation. Find the instruction producing the data being waited     
+          upon to identify the culprit. To reduce the number of cycles waiting on L1TEX data accesses verify the        
+          memory access patterns are optimal for the target architecture, attempt to increase cache hit rates by        
+          increasing data locality (coalescing), or by changing the cache configuration. Consider moving frequently     
+          used data to shared memory. This stall type represents about 84.3% of the total average of 52.4 cycles        
+          between issuing two instructions.                                                                             
+    ----- --------------------------------------------------------------------------------------------------------------
+    INF   Check the Warp Stall Sampling (All Samples) table for the top stall locations in your source based on         
+          sampling data. The Kernel Profiling Guide                                                                     
+          (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#metrics-reference) provides more details    
+          on each stall reason.                                                                                         
+
+    Section: Instruction Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Avg. Executed Instructions Per Scheduler        inst    160563.20
+    Executed Instructions                           inst     19267584
+    Avg. Issued Instructions Per Scheduler          inst    160621.19
+    Issued Instructions                             inst     19274543
+    ---------------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 50%                                                                                       
+          This kernel executes 0 fused and 3571712 non-fused FP32 instructions. By converting pairs of non-fused        
+          instructions to their fused (https://docs.nvidia.com/cuda/floating-point/#cuda-and-floating-point),           
+          higher-throughput equivalent, the achieved FP32 performance could be increased by up to 50% (relative to its  
+          current performance). Check the Source page to identify where this kernel executes FP32 instructions.         
+
