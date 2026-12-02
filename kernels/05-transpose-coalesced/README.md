@@ -81,25 +81,23 @@ isn't DRAM at all, it's the shared-memory pipe itself, backed up by bank
 conflicts. The kernel *looks* similarly memory-bound either way until you
 check which part of the memory system is actually saturated.
 
-### Wall-clock bandwidth (`cudaEvent_t`, at 4096x4096)
+### Wall-clock bandwidth (`cudaEvent_t`, 20-launch average, range over 4 runs)
 
-| Kernel | Bandwidth | % of 288 GB/s peak |
+| Kernel | 4096x4096 | 8192x8192 |
 |---|---|---|
-| naive | ~130-136 GB/s | ~45-47% |
-| coalesced, Pad=0 | ~113-126 GB/s | ~39-44% |
-| coalesced, Pad=1 | ~155-167 GB/s | ~54-58% |
+| naive | ~118-153 GB/s | ~130-165 GB/s |
+| coalesced, Pad=0 | ~126-155 GB/s | ~119-134 GB/s |
+| coalesced, Pad=1 | ~161-181 GB/s | ~149-178 GB/s |
 
-Consistent with the profiler: coalescing without fixing the bank conflicts
-(`Pad=0`) doesn't clearly beat naive — it can even be slightly worse. The
-padding is what actually earns the improvement, at roughly 1.2-1.3x over
-naive. That's smaller than the 5-10x a textbook would predict, in the same
-pattern as the tiled matmul kernel: this GPU's 3 MB L2 cache is already
-absorbing some of the naive kernel's bad access pattern, so there's a
-smaller gap left for tiling to close.
+Padding wins at both sizes in every run, about 1.1-1.3x over naive. The
+old single-launch numbers had Pad=0 beating Pad=1 at 8192 — that was the
+missing warm-up, not the kernel. Coalescing without the padding still
+doesn't clearly beat naive, which matches the profiler: the bank conflicts
+eat what coalescing saves.
 
-(8192x8192 wall-clock numbers were too noisy run-to-run to trust — see the
-profiler numbers above instead, which come from a controlled replay rather
-than a single timed pass.)
+The gap to naive is still far from the 5-10x a textbook predicts. Same
+story as the tiled matmul: the naive kernel's scattered accesses get a lot
+of help from L1/L2 on this GPU, so there's less left for tiling to win.
 
 ## What could be optimized next
 

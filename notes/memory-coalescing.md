@@ -15,8 +15,9 @@ The vector add kernel in this repo (`kernels/01-vector-add`) is a clean
 example of what coalescing looks like when it works. Thread `i` reads
 `inputA[i]` and `inputB[i]` and writes `result[i]` — consecutive threads
 touch consecutive addresses, so every warp's access is a single contiguous
-128-byte-ish block. At 100,000,000 elements this kernel measured 258.25 GB/s
-against a computed peak of 288 GB/s on this GPU — 90% of peak. That's close
+128-byte-ish block. At 100,000,000 elements this kernel sustains ~230 GB/s
+(20-launch average) against a computed peak of 288 GB/s on this GPU — about
+80% of peak. That's close
 to the ceiling because there's nothing for the access pattern to lose:
 every byte moved off the bus is a byte the kernel actually needed.
 

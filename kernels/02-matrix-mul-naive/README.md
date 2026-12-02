@@ -33,18 +33,38 @@ FLOP count, which is exactly what the results below show.
 Measured on this machine (RTX 3060 Laptop GPU, see [`docs/hardware.md`](../../docs/hardware.md)
 for peak calculations), from `benchmarks/results/baseline.csv`. 64x64 is a
 correctness check against a CPU reference, not a throughput measurement.
+Each number is the average of 20 timed launches after one warm-up launch.
 
 | Size | Time | GFLOPS | % of peak (9846 GFLOPS) | Correct |
 |---|---|---|---|---|
-| 64x64 | 0.93 ms | 0.56 | 0.006% | yes (CPU-verified) |
-| 1024x1024 | 3.74 ms | 574.53 | 5.8% | not checked (too slow on CPU) |
-| 2048x2048 | 29.10 ms | 590.38 | 6.0% | not checked (too slow on CPU) |
+| 64x64 | 0.009 ms | ~47-65 | ~0.6% | yes (CPU-verified) |
+| 1024x1024 | 4.0-4.3 ms | ~500-540 | ~5.3% | not checked (too slow on CPU) |
+| 2048x2048 | 33-38 ms | ~455-515 | ~5.0% | not checked (too slow on CPU) |
 
 GFLOPS barely moves between 1024 and 2048 — it plateaus instead of climbing
-toward the compute ceiling as problem size grows. That's consistent with the
-memory-bound diagnosis above: doubling `N` doesn't change the ratio of
-redundant reads to useful work, so there's no reason to expect GFLOPS to
-scale.
+toward the compute ceiling as problem size grows. Doubling `N` doesn't
+change the ratio of redundant reads to useful work, so there's no reason
+to expect GFLOPS to scale.
+
+### What `ncu` says (2048x2048)
+
+From `benchmarks/profiling/matrix_mul_naive_ncu.txt`:
+
+| Metric | Value |
+|---|---|
+| Duration (ncu locks clocks to base) | 59.89 ms |
+| L1/TEX throughput | 99.0% |
+| L1/TEX hit rate | 87.2% |
+| DRAM throughput | 18.6% |
+| Achieved occupancy | 99.5% |
+
+This corrects what I assumed above. The kernel isn't DRAM-bound — DRAM
+sits at under 20%. The redundant reads mostly hit **L1** (87% hit rate),
+so the hardware is already doing a lot of the reuse that tiling is meant
+to add. The real ceiling is the L1/TEX pipe at 99%: the kernel issues so
+many load instructions that the L1 unit can't serve them any faster. That
+is why the tiled version only gains ~1.5x here (see
+[`03-matrix-mul-tiled`](../03-matrix-mul-tiled)).
 
 ## What could be optimized next
 

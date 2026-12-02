@@ -1,0 +1,56 @@
+==PROF== Connected to process 10249 (/home/kousik/cuda-kernels-101/kernels/02-matrix-mul-naive/matrix_mul_naive)
+==PROF== Profiling "matrixMulNaive" - 0 (1/1): 0%....50%....100% - 7 passes
+matrixSize=64  time=0.5075 ms  GFLOPS=1.03  correct=yes
+matrixSize=1024  time=3.3872 ms  GFLOPS=634.00
+matrixSize=2048  time=30.3269 ms  GFLOPS=566.49
+==PROF== Disconnected from process 10249
+[10249] matrix_mul_naive@127.0.0.1
+  matrixMulNaive(const float *, const float *, float *, int) (128, 128, 1)x(16, 16, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.59
+    SM Frequency                    Mhz       762.77
+    Elapsed Cycles                cycle     36887476
+    Memory Throughput                 %        98.90
+    DRAM Throughput                   %        18.30
+    Duration                         ms        48.36
+    L1/TEX Cache Throughput           %        99.02
+    L2 Cache Throughput               %        16.77
+    SM Active Cycles              cycle  36172671.60
+    Compute (SM) Throughput           %        98.90
+    ----------------------- ----------- ------------
+
+    INF   The kernel is utilizing greater than 80.0% of the available compute or memory performance of the device. To   
+          further improve performance, work will likely need to be shifted from the most utilized to another unit.      
+          Start by analyzing workloads in the Compute Workload Analysis section.                                        
+
+    Section: Memory Workload Analysis
+    --------------------------- ----------- ------------
+    Metric Name                 Metric Unit Metric Value
+    --------------------------- ----------- ------------
+    Memory Throughput               Gbyte/s        49.13
+    Mem Busy                              %        74.20
+    Max Bandwidth                         %        98.90
+    L1/TEX Hit Rate                       %        87.20
+    L2 Compression Success Rate           %            0
+    L2 Compression Ratio                               0
+    L2 Hit Rate                           %        48.81
+    Mem Pipes Busy                        %        98.90
+    --------------------------- ----------- ------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block            6
+    Block Limit Shared Mem                block            8
+    Block Limit Warps                     block            6
+    Theoretical Active Warps per SM        warp           48
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        99.52
+    Achieved Active Warps Per SM           warp        47.77
+    ------------------------------- ----------- ------------
+

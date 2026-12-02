@@ -1,0 +1,83 @@
+==PROF== Connected to process 10198 (/home/kousik/cuda-kernels-101/kernels/03-matrix-mul-tiled/matrix_mul_tiled)
+==PROF== Profiling "matrixMulTiled" - 0 (1/1): 0%....50%....100% - 7 passes
+matrixSize=256  tile=16  time=0.4906 ms  GFLOPS=68.39  correct=yes
+matrixSize=1024  tile=16  time=2.2588 ms  GFLOPS=950.70
+matrixSize=2048  tile=16  time=22.2949 ms  GFLOPS=770.57
+matrixSize=256  tile=32  time=0.5043 ms  GFLOPS=66.54  correct=yes
+matrixSize=1024  tile=32  time=2.4096 ms  GFLOPS=891.23
+matrixSize=2048  tile=32  time=19.7223 ms  GFLOPS=871.09
+==PROF== Disconnected from process 10198
+[10198] matrix_mul_tiled@127.0.0.1
+  void matrixMulTiled<32>(const float *, const float *, float *, int) (64, 64, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.50
+    Elapsed Cycles                cycle     29536230
+    Memory Throughput                 %        82.37
+    DRAM Throughput                   %        11.29
+    Duration                         ms        36.13
+    L1/TEX Cache Throughput           %        83.79
+    L2 Cache Throughput               %         9.96
+    SM Active Cycles              cycle  29399114.87
+    Compute (SM) Throughput           %        82.37
+    ----------------------- ----------- ------------
+
+    INF   The kernel is utilizing greater than 80.0% of the available compute or memory performance of the device. To   
+          further improve performance, work will likely need to be shifted from the most utilized to another unit.      
+          Start by analyzing workloads in the Compute Workload Analysis section.                                        
+
+    Section: Memory Workload Analysis
+    --------------------------- ----------- ------------
+    Metric Name                 Metric Unit Metric Value
+    --------------------------- ----------- ------------
+    Memory Throughput               Gbyte/s        32.48
+    Mem Busy                              %        49.33
+    Max Bandwidth                         %        82.37
+    L1/TEX Hit Rate                       %            0
+    L2 Compression Success Rate           %            0
+    L2 Compression Ratio                               0
+    L2 Hit Rate                           %        47.40
+    Mem Pipes Busy                        %        82.37
+    --------------------------- ----------- ------------
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                  1024
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                   4096
+    Registers Per Thread             register/thread              38
+    Shared Memory Configuration Size           Kbyte           16.38
+    Driver Shared Memory Per Block       Kbyte/block            1.02
+    Dynamic Shared Memory Per Block       byte/block               0
+    Static Shared Memory Per Block       Kbyte/block            8.19
+    # SMs                                         SM              30
+    Threads                                   thread         4194304
+    Uses Green Context                                             0
+    Waves Per SM                                              136.53
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block            1
+    Block Limit Shared Mem                block            1
+    Block Limit Warps                     block            1
+    Theoretical Active Warps per SM        warp           32
+    Theoretical Occupancy                     %        66.67
+    Achieved Occupancy                        %        66.65
+    Achieved Active Warps Per SM           warp        31.99
+    ------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 33.33%                                                                                    
+          The 8.00 theoretical warps per scheduler this kernel can issue according to its occupancy are below the       
+          hardware maximum of 12. This kernel's theoretical occupancy (66.7%) is limited by the number of required      
+          registers. This kernel's theoretical occupancy (66.7%) is limited by the required amount of shared memory.    
+          This kernel's theoretical occupancy (66.7%) is limited by the number of warps within each block.              
+

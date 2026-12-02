@@ -74,13 +74,20 @@ void runTransposeCoalesced(int matrixSize, bool checkCorrectness) {
     checkCuda(cudaEventCreate(&start), "event create start");
     checkCuda(cudaEventCreate(&stop), "event create stop");
 
-    checkCuda(cudaEventRecord(start), "event record start");
     transposeCoalesced<TileSize, Pad><<<gridSize, blockSize>>>(deviceInput, deviceOutput, width, height);
+    checkCuda(cudaDeviceSynchronize(), "warm-up sync");
+
+    const int timedRuns = 20;
+    checkCuda(cudaEventRecord(start), "event record start");
+    for (int run = 0; run < timedRuns; ++run) {
+        transposeCoalesced<TileSize, Pad><<<gridSize, blockSize>>>(deviceInput, deviceOutput, width, height);
+    }
     checkCuda(cudaEventRecord(stop), "event record stop");
     checkCuda(cudaEventSynchronize(stop), "event sync stop");
 
     float elapsedMs = 0.0f;
     checkCuda(cudaEventElapsedTime(&elapsedMs, start, stop), "event elapsed time");
+    elapsedMs /= timedRuns;
 
     checkCuda(cudaMemcpy(hostOutput, deviceOutput, byteCount, cudaMemcpyDeviceToHost), "memcpy result");
 

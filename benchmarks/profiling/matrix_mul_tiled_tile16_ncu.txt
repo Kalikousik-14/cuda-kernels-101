@@ -1,0 +1,77 @@
+==PROF== Connected to process 10152 (/home/kousik/cuda-kernels-101/kernels/03-matrix-mul-tiled/matrix_mul_tiled)
+==PROF== Profiling "matrixMulTiled" - 0 (1/1): 0%....50%....100% - 7 passes
+matrixSize=256  tile=16  time=0.4856 ms  GFLOPS=69.09  correct=yes
+matrixSize=1024  tile=16  time=2.2451 ms  GFLOPS=956.51
+matrixSize=2048  tile=16  time=21.9197 ms  GFLOPS=783.76
+matrixSize=256  tile=32  time=0.0627 ms  GFLOPS=535.19  correct=yes
+matrixSize=1024  tile=32  time=2.3290 ms  GFLOPS=922.05
+matrixSize=2048  tile=32  time=21.6601 ms  GFLOPS=793.16
+==PROF== Disconnected from process 10152
+[10152] matrix_mul_tiled@127.0.0.1
+  void matrixMulTiled<16>(const float *, const float *, float *, int) (128, 128, 1)x(16, 16, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.50
+    Elapsed Cycles                cycle     27527386
+    Memory Throughput                 %        97.59
+    DRAM Throughput                   %        23.32
+    Duration                         ms        33.67
+    L1/TEX Cache Throughput           %        97.77
+    L2 Cache Throughput               %        20.53
+    SM Active Cycles              cycle  27483866.13
+    Compute (SM) Throughput           %        97.59
+    ----------------------- ----------- ------------
+
+    INF   The kernel is utilizing greater than 80.0% of the available compute or memory performance of the device. To   
+          further improve performance, work will likely need to be shifted from the most utilized to another unit.      
+          Start by analyzing workloads in the Compute Workload Analysis section.                                        
+
+    Section: Memory Workload Analysis
+    --------------------------- ----------- ------------
+    Metric Name                 Metric Unit Metric Value
+    --------------------------- ----------- ------------
+    Memory Throughput               Gbyte/s        67.10
+    Mem Busy                              %        62.71
+    Max Bandwidth                         %        97.59
+    L1/TEX Hit Rate                       %         2.91
+    L2 Compression Success Rate           %            0
+    L2 Compression Ratio                               0
+    L2 Hit Rate                           %        46.86
+    Mem Pipes Busy                        %        97.59
+    --------------------------- ----------- ------------
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   256
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                  16384
+    Registers Per Thread             register/thread              38
+    Shared Memory Configuration Size           Kbyte           32.77
+    Driver Shared Memory Per Block       Kbyte/block            1.02
+    Dynamic Shared Memory Per Block       byte/block               0
+    Static Shared Memory Per Block       Kbyte/block            2.05
+    # SMs                                         SM              30
+    Threads                                   thread         4194304
+    Uses Green Context                                             0
+    Waves Per SM                                               91.02
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block            6
+    Block Limit Shared Mem                block           10
+    Block Limit Warps                     block            6
+    Theoretical Active Warps per SM        warp           48
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        99.53
+    Achieved Active Warps Per SM           warp        47.77
+    ------------------------------- ----------- ------------
+

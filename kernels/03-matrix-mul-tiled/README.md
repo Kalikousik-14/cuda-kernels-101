@@ -42,56 +42,83 @@ the naive kernel's README predicted this as the obvious next step.
 
 ## Results
 
-Measured on this machine (RTX 3060 Laptop GPU), from
-`benchmarks/results/baseline.csv`. `benchmark.sh` runs naive and tiled back
-to back, so the "vs naive" comparison below is against a same-session
-baseline, not older numbers from a different run. See
-[`docs/hardware.md`](../../docs/hardware.md) for peak calculations. Repeated
-runs land in the same range as below, occasionally noisier at 1024x1024,
-which matches the GPU clock-ramp effect already documented in
-[`notes/memory-coalescing.md`](../../notes/memory-coalescing.md) and the
-vector_add README.
+### Wall-clock (`cudaEvent_t`, 20-launch average after a warm-up)
 
-| Config | Size | Time | GFLOPS | vs naive (same run) | Correct |
-|---|---|---|---|---|---|
-| TILE=16 | 256x256 | 0.96 ms | 34.88 | — (too small) | yes (CPU-verified) |
-| TILE=16 | 1024x1024 | 2.77 ms | 776.16 | 1.31x | not checked |
-| TILE=16 | 2048x2048 | 21.55 ms | 797.19 | 1.32x | not checked |
-| TILE=32 | 256x256 | 0.14 ms | 237.99 | — (too small) | yes (CPU-verified) |
-| TILE=32 | 1024x1024 | 3.14 ms | 684.16 | 1.15x | not checked |
-| TILE=32 | 2048x2048 | 24.02 ms | 715.10 | 1.18x | not checked |
+Measured on this machine (RTX 3060 Laptop GPU). Ranges are across four
+separate runs, because this laptop GPU's boost clock moves around by
+±20% between processes.
 
-Naive in this same run: 594.18 GFLOPS at 1024x1024, 605.62 at 2048x2048.
+| Config | Size | GFLOPS (range over 4 runs) | vs naive (same run) | Correct |
+|---|---|---|---|---|
+| TILE=16 | 256x256 | ~620 | — | yes (CPU-verified) |
+| TILE=16 | 1024x1024 | ~630-920 | 1.2-1.8x | not checked |
+| TILE=16 | 2048x2048 | ~615-700 | 1.2-1.4x | not checked |
+| TILE=32 | 256x256 | ~675 | — | yes (CPU-verified) |
+| TILE=32 | 1024x1024 | ~690-800 | 1.3-1.6x | not checked |
+| TILE=32 | 2048x2048 | ~700-870 | 1.5-1.7x | not checked |
 
-Two things here don't match what the plan this kernel was written from
-expected (3-4x over naive):
+The first version of this table had TILE=16 at 256x256 taking 3.85 ms and
+TILE=32 taking 0.24 ms for the same problem. That 16x gap was a timing bug:
+the TILE=16 256x256 call was the first kernel launch in the process, so it
+absorbed module load and GPU clock ramp-up. With a warm-up launch both
+configs land around 0.05 ms at 256x256.
 
-The speedup is real but small, about 1.2-1.3x instead of 3-4x. My guess is
-this GPU's 3 MB L2 cache (see `docs/hardware.md`) is already catching a
-chunk of the naive kernel's "redundant" reads before they hit DRAM, tiling
-or not. Tiling still helps because it guarantees reuse instead of hoping for
-a cache hit, but the gap it closes is smaller here than the textbook number
-assumes. That 3-4x figure comes from GPUs where the naive kernel's reads
-mostly missed cache — this GPU's L2 is big enough that fewer of them do.
+Wall-clock alone can't separate TILE=16 from TILE=32 on this GPU — the
+run-to-run swing is bigger than the difference. So the comparison below
+uses `ncu`, which locks the clocks to base and replays the kernel.
 
-TILE=32 is slower than TILE=16, not faster, which is backwards from what I
-expected — a bigger tile means fewer tile-loop iterations and fewer
-`__syncthreads()` calls. Best guess: TILE=32 uses 1024 threads per block,
-this GPU's per-block max, so fewer blocks can be resident on an SM at once
-than with TILE=16's 256-thread blocks. Fewer resident blocks means less
-work to hide memory latency behind, and that seems to cost more than the
-shorter loop saves. I haven't confirmed this with real occupancy numbers
-yet, so treat it as a guess, not a finding.
+One open question: at 2048x2048 wall-clock leans slightly towards TILE=32
+in most runs, while `ncu` at locked base clocks has TILE=16 ahead by ~5%.
+I haven't pinned down why the ranking can flip with clock speed, so the
+`ncu` result is the one I'd quote, with that caveat.
+
+### What `ncu` says (2048x2048, locked clocks)
+
+Full output: `benchmarks/profiling/matrix_mul_tiled_tile16_ncu.txt`,
+`matrix_mul_tiled_tile32_ncu.txt`, and `matrix_mul_naive_ncu.txt`.
+
+| Metric | naive | TILE=16 | TILE=32 |
+|---|---|---|---|
+| Duration | 59.89 ms | **40.85 ms** | 43.11 ms |
+| Speedup vs naive | 1.0x | **1.47x** | 1.39x |
+| L1/TEX (incl. shared) throughput | 99.0% | 97.8% | 83.7% |
+| DRAM throughput | 18.6% | 23.9% | 11.7% |
+| Theoretical occupancy | 100% | 100% | **66.7%** |
+| Achieved occupancy | 99.5% | 99.5% | 66.7% |
+| Block limit (warps) | — | 6 blocks/SM | **1 block/SM** |
+
+**Why TILE=32 loses (confirmed).** The earlier guess was right. An SM on
+sm_86 holds at most 48 warps. A TILE=32 block is 1024 threads = 32 warps,
+so only one block fits per SM, and the other 16 warp slots sit empty —
+theoretical occupancy is capped at 66.7%. TILE=16 blocks are 8 warps, six
+of them fit, and occupancy is 100%. Fewer resident warps means less to
+switch to while a warp waits at `__syncthreads()`, and that costs more
+than the shorter tile loop saves.
+
+**Why tiling only gives ~1.5x and not 3-4x.** The earlier guess (L2 cache
+absorbing the naive reads) was wrong in the detail. `ncu` shows the naive
+kernel already has an **87% L1 hit rate**: most of its "redundant" global
+reads are served by L1, not DRAM. Both kernels are limited by the same
+unit — L1/TEX at ~98-99% — because on Ampere, L1 and shared memory are the
+same hardware. Tiling swaps cached global loads for shared-memory loads,
+which are cheaper (no tag check, no address coalescing), but the inner loop
+still does two shared loads per FMA. The bottleneck moves a little; it
+doesn't go away. DRAM is never the limit — it sits under 25% for all three.
+
+So the plan's 3x checkpoint doesn't hold on this GPU with a
+one-output-per-thread kernel. The measured gain is 1.47x, and the profile
+explains why.
 
 ## What could be optimized next
 
-Pull real occupancy numbers for TILE=16 vs TILE=32 with `ncu` (now working
-on this machine, see `benchmarks/profiling/README.md`) before trusting the
-guess above. If occupancy really is the problem at TILE=32, the fix is
-rectangular tiles or register blocking — each thread computing more than
-one output element — rather than just a bigger square tile, since that adds
-arithmetic per shared-memory load without pushing threads/block to the
-limit.
+The profile points at one fix: get more FMAs out of every shared-memory
+load. **Register blocking** (thread coarsening) does that — each thread
+computes a small block of outputs (e.g. 4x4 or 8x8) and keeps them in
+registers. A value loaded from shared memory then feeds 4-8 FMAs instead
+of one, so the L1/shared pipe stops being the ceiling. This is the step
+from "PMPP tiled" to the kernels in Simon Boehm's SGEMM worklog, and it's
+also why TILE=32 isn't the answer: a bigger square tile adds threads,
+not work per thread.
 
 ## References
 

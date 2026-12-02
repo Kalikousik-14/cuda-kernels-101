@@ -25,26 +25,31 @@ SMs, not by how fast the SMs can add numbers.
 ## Results
 
 Measured on this machine (RTX 3060 Laptop GPU, see [`docs/hardware.md`](../../docs/hardware.md)
-for peak calculations), from `benchmarks/results/baseline.csv`:
+for peak calculations), from `benchmarks/results/baseline.csv`. Each number
+is the average of 20 timed launches after one untimed warm-up launch.
 
 | Elements | Time | Bandwidth | % of peak (288 GB/s) | Correct |
 |---|---|---|---|---|
-| 1,000,000 | 1.15 ms | 10.45 GB/s | 3.6% | yes |
-| 10,000,000 | 0.61 ms | 196.82 GB/s | 68.3% | yes |
-| 100,000,000 | 4.65 ms | 258.25 GB/s | 89.7% | yes |
+| 1,000,000 | 0.049 ms | ~241-248 GB/s | ~84-86% | yes |
+| 10,000,000 | 0.45-0.60 ms | ~201-269 GB/s | ~70-93% | yes |
+| 100,000,000 | 5.13-5.30 ms | ~226-234 GB/s | ~79-81% | yes |
 
-The 1M case is not a real bandwidth measurement — at that size the kernel
-runs in under a millisecond and launch overhead (grid setup, event recording)
-is a large fraction of the measured time, which is why the number is noisy
-run to run (7–13 GB/s across runs). The 10M case is also noisier than I'd
-like: across repeated runs it landed anywhere from 92 to 209 GB/s, while 1M
-and 100M stayed comparatively consistent. The likely cause is GPU boost
-clock state — `nvidia-smi` shows this GPU idles down to 210 MHz between
-kernel launches, and 10M sits right in the window where the clock may or
-may not have finished ramping up by the time the kernel runs. 100M runs long
-enough that this stops mattering, which is probably why it's the most
-stable and closest to peak of the three (90% of the measured 288 GB/s
-ceiling).
+The first version of this table had 1M at 10.45 GB/s (3.6% of peak) and
+10M swinging between 92 and 209 GB/s. Both were measurement bugs, not
+kernel behaviour: the timed region was a single launch, and it was the
+*first* launch in the process, so it paid for CUDA module loading and for
+the GPU ramping up from its 210 MHz idle clock. Adding one untimed warm-up
+launch and averaging 20 timed launches moved 1M from ~10 GB/s to ~245 GB/s
+with no change to the kernel itself.
+
+100M now reads ~230 GB/s instead of the earlier single-shot 258 GB/s. With
+20 back-to-back launches this is a sustained number (each launch moves
+1.2 GB), so the laptop's power/thermal limits are part of it. I'd trust the
+averaged figure more than the old single launch.
+
+10M still varies run to run (~205 vs ~269 GB/s), in two fairly stable
+clusters, which looks like the GPU settling at different boost clocks
+between processes rather than random noise.
 
 ## What could be optimized next
 

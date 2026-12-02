@@ -33,8 +33,8 @@ for the full output):
 | 4096x4096 | 59.86% | 40.98% | 14.46% |
 | 8192x8192 | 60.34% | 38.16% | 14.03% |
 
-Wall-clock (`cudaEvent_t`) bandwidth at 4096x4096: ~130-136 GB/s, about 45-47%
-of this GPU's measured 288 GB/s peak.
+Wall-clock (`cudaEvent_t`, 20-launch average) bandwidth at 4096x4096:
+~118-153 GB/s across runs, about 41-53% of this GPU's 288 GB/s peak.
 
 The gap between "Memory Throughput" (~60%, the speed-of-light metric across
 the whole memory hierarchy) and "DRAM Throughput" (~39-41%, the actual bus)
