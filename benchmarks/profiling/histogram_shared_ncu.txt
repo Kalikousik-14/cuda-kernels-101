@@ -1,0 +1,47 @@
+==PROF== Connected to process 13542 (/home/kousik/cuda-kernels-101/kernels/08-histogram-atomic/histogram_atomic)
+==PROF== Profiling "histogramShared" - 0 (1/1): 0%....50%....100% - 7 passes
+elementCount=16777216  shared=0  skewed=0  time=6.7652 ms  bandwidth=2.48 GB/s  correct=yes
+elementCount=67108864  shared=0  skewed=0  time=19.6883 ms  bandwidth=3.41 GB/s  correct=yes
+elementCount=16777216  shared=1  skewed=0  time=0.5146 ms  bandwidth=32.60 GB/s  correct=yes
+elementCount=67108864  shared=1  skewed=0  time=0.9855 ms  bandwidth=68.10 GB/s  correct=yes
+elementCount=16777216  shared=0  skewed=1  time=11.9980 ms  bandwidth=1.40 GB/s  correct=yes
+elementCount=67108864  shared=0  skewed=1  time=40.9138 ms  bandwidth=1.64 GB/s  correct=yes
+elementCount=16777216  shared=1  skewed=1  time=0.2014 ms  bandwidth=83.28 GB/s  correct=yes
+elementCount=67108864  shared=1  skewed=1  time=0.9795 ms  bandwidth=68.51 GB/s  correct=yes
+==PROF== Disconnected from process 13542
+[13542] histogram_atomic@127.0.0.1
+  histogramShared(const unsigned char *, unsigned int *, int) (240, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.49
+    Elapsed Cycles                cycle       942119
+    Memory Throughput                 %        31.11
+    DRAM Throughput                   %        20.26
+    Duration                         ms         1.15
+    L1/TEX Cache Throughput           %        43.27
+    L2 Cache Throughput               %         9.60
+    SM Active Cycles              cycle    679792.80
+    Compute (SM) Throughput           %        29.63
+    ----------------------- ----------- ------------
+
+    OPT   This kernel exhibits low compute throughput and memory bandwidth utilization relative to the peak performance 
+          of this device. Achieved compute throughput and/or memory bandwidth below 60.0% of peak typically indicate    
+          latency issues. Look at Scheduler Statistics and Warp State Statistics for potential reasons.                 
+
+    Section: Memory Workload Analysis
+    --------------------------- ----------- ------------
+    Metric Name                 Metric Unit Metric Value
+    --------------------------- ----------- ------------
+    Memory Throughput               Gbyte/s        58.30
+    Mem Busy                              %        31.11
+    Max Bandwidth                         %        29.63
+    L1/TEX Hit Rate                       %            0
+    L2 Compression Success Rate           %            0
+    L2 Compression Ratio                               0
+    L2 Hit Rate                           %         0.50
+    Mem Pipes Busy                        %        29.63
+    --------------------------- ----------- ------------
+
