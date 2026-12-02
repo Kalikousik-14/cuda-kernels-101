@@ -1,0 +1,151 @@
+==PROF== Connected to process 14322 (/home/kousik/cuda-kernels-101/kernels/09-softmax-1d/softmax_1d)
+==PROF== Profiling "softmaxThreePass" - 0 (1/1): 0%....50%....100% - 7 passes
+rows=4096  cols=1024  online=0  time=0.1418 ms  bandwidth=236.56 GB/s  correct=yes
+rows=1024  cols=32768  online=0  time=2.3330 ms  bandwidth=115.06 GB/s  correct=yes
+rows=4096  cols=1024  online=1  time=0.1393 ms  bandwidth=240.85 GB/s  correct=yes
+rows=1024  cols=32768  online=1  time=1.8159 ms  bandwidth=147.83 GB/s  correct=yes
+==PROF== Disconnected from process 14322
+[14322] softmax_1d@127.0.0.1
+  softmaxThreePass(const float *, float *, int) (4096, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    dram__bytes_read.sum             Mbyte        16.79
+    dram__bytes_write.sum            Mbyte        15.27
+    lts__t_sector_hit_rate.pct           %        53.53
+    -------------------------- ----------- ------------
+
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.46
+    Elapsed Cycles                cycle       133024
+    Memory Throughput                 %        68.51
+    DRAM Throughput                   %        68.51
+    Duration                         us       162.72
+    L1/TEX Cache Throughput           %        54.61
+    L2 Cache Throughput               %        36.18
+    SM Active Cycles              cycle    131012.67
+    Compute (SM) Throughput           %        59.44
+    ----------------------- ----------- ------------
+
+    INF   Compute and Memory are well-balanced: To reduce runtime, both computation and memory traffic must be reduced. 
+          Check both the Compute Workload Analysis and Memory Workload Analysis sections.                               
+
+==PROF== Connected to process 14378 (/home/kousik/cuda-kernels-101/kernels/09-softmax-1d/softmax_1d)
+==PROF== Profiling "softmaxThreePass" - 0 (1/1): 0%....50%....100% - 7 passes
+rows=4096  cols=1024  online=0  time=0.5463 ms  bandwidth=61.42 GB/s  correct=yes
+rows=1024  cols=32768  online=0  time=2.0060 ms  bandwidth=133.82 GB/s  correct=yes
+rows=4096  cols=1024  online=1  time=0.1560 ms  bandwidth=215.06 GB/s  correct=yes
+rows=1024  cols=32768  online=1  time=1.5232 ms  bandwidth=176.24 GB/s  correct=yes
+==PROF== Disconnected from process 14378
+[14378] softmax_1d@127.0.0.1
+  softmaxThreePass(const float *, float *, int) (1024, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    dram__bytes_read.sum             Mbyte       402.66
+    dram__bytes_write.sum            Mbyte       133.77
+    lts__t_sector_hit_rate.pct           %        25.02
+    -------------------------- ----------- ------------
+
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.46
+    Elapsed Cycles                cycle      1680395
+    Memory Throughput                 %        90.69
+    DRAM Throughput                   %        90.69
+    Duration                         ms         2.06
+    L1/TEX Cache Throughput           %        26.31
+    L2 Cache Throughput               %        42.79
+    SM Active Cycles              cycle      1649117
+    Compute (SM) Throughput           %        27.96
+    ----------------------- ----------- ------------
+
+    INF   The kernel is utilizing greater than 80.0% of the available compute or memory performance of the device. To   
+          further improve performance, work will likely need to be shifted from the most utilized to another unit.      
+          Start by analyzing DRAM in the Memory Workload Analysis section.                                              
+
+==PROF== Connected to process 14435 (/home/kousik/cuda-kernels-101/kernels/09-softmax-1d/softmax_1d)
+==PROF== Profiling "softmaxOnline" - 0 (1/1): 0%....50%....100% - 7 passes
+rows=4096  cols=1024  online=0  time=0.6030 ms  bandwidth=55.64 GB/s  correct=yes
+rows=1024  cols=32768  online=0  time=2.0450 ms  bandwidth=131.26 GB/s  correct=yes
+rows=4096  cols=1024  online=1  time=0.1590 ms  bandwidth=211.04 GB/s  correct=yes
+rows=1024  cols=32768  online=1  time=1.5223 ms  bandwidth=176.34 GB/s  correct=yes
+==PROF== Disconnected from process 14435
+[14435] softmax_1d@127.0.0.1
+  softmaxOnline(const float *, float *, int) (4096, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    dram__bytes_read.sum             Mbyte        16.79
+    dram__bytes_write.sum            Mbyte        16.29
+    lts__t_sector_hit_rate.pct           %        58.06
+    -------------------------- ----------- ------------
+
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.38
+    Elapsed Cycles                cycle       148205
+    Memory Throughput                 %        63.43
+    DRAM Throughput                   %        63.43
+    Duration                         us       181.31
+    L1/TEX Cache Throughput           %        43.36
+    L2 Cache Throughput               %        36.32
+    SM Active Cycles              cycle    144859.23
+    Compute (SM) Throughput           %        74.08
+    ----------------------- ----------- ------------
+
+    OPT   Compute is more heavily utilized than Memory: Look at the Compute Workload Analysis section to see what the   
+          compute pipelines are spending their time doing. Also, consider whether any computation is redundant and      
+          could be reduced or moved to look-up tables.                                                                  
+
+==PROF== Connected to process 14486 (/home/kousik/cuda-kernels-101/kernels/09-softmax-1d/softmax_1d)
+==PROF== Profiling "softmaxOnline" - 0 (1/1): 0%....50%....100% - 7 passes
+rows=4096  cols=1024  online=0  time=0.5581 ms  bandwidth=60.12 GB/s  correct=yes
+rows=1024  cols=32768  online=0  time=2.0312 ms  bandwidth=132.16 GB/s  correct=yes
+rows=4096  cols=1024  online=1  time=0.5349 ms  bandwidth=62.73 GB/s  correct=yes
+rows=1024  cols=32768  online=1  time=2.5860 ms  bandwidth=103.80 GB/s  correct=yes
+==PROF== Disconnected from process 14486
+[14486] softmax_1d@127.0.0.1
+  softmaxOnline(const float *, float *, int) (1024, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    dram__bytes_read.sum             Mbyte       268.45
+    dram__bytes_write.sum            Mbyte       132.76
+    lts__t_sector_hit_rate.pct           %        33.37
+    -------------------------- ----------- ------------
+
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.46
+    Elapsed Cycles                cycle      1285988
+    Memory Throughput                 %        88.63
+    DRAM Throughput                   %        88.63
+    Duration                         ms         1.57
+    L1/TEX Cache Throughput           %        21.99
+    L2 Cache Throughput               %        41.94
+    SM Active Cycles              cycle   1271853.03
+    Compute (SM) Throughput           %        27.49
+    ----------------------- ----------- ------------
+
+    INF   The kernel is utilizing greater than 80.0% of the available compute or memory performance of the device. To   
+          further improve performance, work will likely need to be shifted from the most utilized to another unit.      
+          Start by analyzing DRAM in the Memory Workload Analysis section.                                              
+
