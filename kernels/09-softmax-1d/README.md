@@ -49,10 +49,16 @@ passes show up as lower "effective" bandwidth.
 
 | Shape | Version | Time | Effective bandwidth | Correct |
 |---|---|---|---|---|
-| 4096 x 1024 | three-pass | 0.128-0.139 ms | ~242-262 GB/s | yes |
+| 4096 x 1024 | three-pass | 0.128-0.29 ms* | ~117-262 GB/s | yes |
 | 4096 x 1024 | online | 0.131-0.137 ms | ~246-256 GB/s | yes |
 | 1024 x 32768 | three-pass | 2.42-2.45 ms | ~110 GB/s | yes |
 | 1024 x 32768 | online | 1.65-1.67 ms | ~161-162 GB/s | yes |
+
+\*This is the first case the binary runs, and the whole timed loop is under
+3 ms. Over several runs it lands at either ~0.14 ms or ~0.28 ms, depending on
+whether the GPU clock has ramped up yet. One warm-up launch isn't enough
+for kernels this short. The `ncu` numbers below are at locked clocks and
+are the better comparison.
 
 From `ncu` (`benchmarks/profiling/softmax_1d_ncu.txt`, base clocks):
 

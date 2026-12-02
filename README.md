@@ -20,6 +20,7 @@ the theoretical peak numbers used throughout this repo are derived.
 | [`kernels/07-parallel-sum-warp`](kernels/07-parallel-sum-warp) | Sum reduction with `__shfl_down_sync`, 1 vs 8 elements per thread |
 | [`kernels/08-histogram-atomic`](kernels/08-histogram-atomic) | 256-bin byte histogram, global atomics vs per-block shared-memory bins |
 | [`kernels/09-softmax-1d`](kernels/09-softmax-1d) | Numerically stable row-wise softmax, three-pass vs online |
+| [`kernels/10-streamed-pipeline`](kernels/10-streamed-pipeline) | H2D / kernel / D2H split across CUDA streams, pinned memory, nsys timeline |
 
 Notes: [`memory-coalescing.md`](notes/memory-coalescing.md),
 [`warp_primitives.md`](notes/warp_primitives.md).

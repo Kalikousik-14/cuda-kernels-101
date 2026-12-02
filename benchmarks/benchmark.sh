@@ -26,6 +26,7 @@ KERNELS=(
     "07-parallel-sum-warp:parallel_sum_warp.cu:parallel_sum_warp"
     "08-histogram-atomic:histogram_atomic.cu:histogram_atomic"
     "09-softmax-1d:softmax_1d.cu:softmax_1d"
+    "10-streamed-pipeline:streamed_pipeline.cu:streamed_pipeline"
 )
 
 mkdir -p "$SCRIPT_DIR/results"
