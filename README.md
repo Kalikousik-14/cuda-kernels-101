@@ -16,3 +16,10 @@ the theoretical peak numbers used throughout this repo are derived.
 | [`kernels/03-matrix-mul-tiled`](kernels/03-matrix-mul-tiled) | Square matrix multiplication with shared memory tiling, TILE=16 and TILE=32 compared |
 | [`kernels/04-transpose-naive`](kernels/04-transpose-naive) | Matrix transpose, direct global memory access |
 | [`kernels/05-transpose-coalesced`](kernels/05-transpose-coalesced) | Matrix transpose via shared memory tile, with and without bank-conflict padding |
+| [`kernels/06-parallel-sum-naive`](kernels/06-parallel-sum-naive) | Sum reduction, shared-memory tree, one element per thread |
+| [`kernels/07-parallel-sum-warp`](kernels/07-parallel-sum-warp) | Sum reduction with `__shfl_down_sync`, 1 vs 8 elements per thread |
+| [`kernels/08-histogram-atomic`](kernels/08-histogram-atomic) | 256-bin byte histogram, global atomics vs per-block shared-memory bins |
+| [`kernels/09-softmax-1d`](kernels/09-softmax-1d) | Numerically stable row-wise softmax, three-pass vs online |
+
+Notes: [`memory-coalescing.md`](notes/memory-coalescing.md),
+[`warp_primitives.md`](notes/warp_primitives.md).
