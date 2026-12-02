@@ -1,0 +1,66 @@
+==PROF== Connected to process 12284 (/home/kousik/cuda-kernels-101/kernels/06-parallel-sum-naive/parallel_sum_naive)
+==PROF== Profiling "parallelSumNaive" - 0 (1/1): 0%....50%....100% - 14 passes
+elementCount=1048576  time=0.8278 ms  bandwidth=5.07 GB/s  correct=yes
+elementCount=16777216  time=0.8586 ms  bandwidth=78.16 GB/s  correct=yes
+elementCount=67108864  time=3.3089 ms  bandwidth=81.13 GB/s  correct=yes
+==PROF== Disconnected from process 12284
+[12284] parallel_sum_naive@127.0.0.1
+  parallelSumNaive(const float *, float *, int) (262144, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.49
+    Elapsed Cycles                cycle      4210781
+    Memory Throughput                 %        90.49
+    DRAM Throughput                   %        18.18
+    Duration                         ms         5.15
+    L1/TEX Cache Throughput           %        90.52
+    L2 Cache Throughput               %         9.03
+    SM Active Cycles              cycle   4208715.83
+    Compute (SM) Throughput           %        90.49
+    ----------------------- ----------- ------------
+
+    INF   The kernel is utilizing greater than 80.0% of the available compute or memory performance of the device. To   
+          further improve performance, work will likely need to be shifted from the most utilized to another unit.      
+          Start by analyzing workloads in the Compute Workload Analysis section.                                        
+
+    Section: Warp State Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Warp Cycles Per Issued Instruction             cycle        25.85
+    Warp Cycles Per Executed Instruction           cycle        25.85
+    Avg. Active Threads Per Warp                                31.81
+    Avg. Not Predicated Off Threads Per Warp                    20.03
+    ---------------------------------------- ----------- ------------
+
+    WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could 
+          enable the rule to provide more guidance.                                                                     
+    ----- --------------------------------------------------------------------------------------------------------------
+    OPT   Est. Speedup: 33.84%                                                                                          
+          Instructions are executed in warps, which are groups of 32 threads. Optimal instruction throughput is         
+          achieved if all 32 threads of a warp execute the same instruction. The chosen launch configuration, early     
+          thread completion, and divergent flow control can significantly lower the number of active threads in a warp  
+          per cycle. This kernel achieves an average of 31.8 threads being active per cycle. This is further reduced    
+          to 20.0 threads per warp due to predication. The compiler may use predication to avoid an actual branch.      
+          Instead, all instructions are scheduled, but a per-thread condition code or predicate controls which threads  
+          execute the instructions. Try to avoid different execution paths within a warp when possible.                 
+
+    Section: Instruction Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Avg. Executed Instructions Per Scheduler        inst   1758549.33
+    Executed Instructions                           inst    211025920
+    Avg. Issued Instructions Per Scheduler          inst   1758627.55
+    Issued Instructions                             inst    211035306
+    ---------------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 50%                                                                                       
+          This kernel executes 0 fused and 16777216 non-fused FP32 instructions. By converting pairs of non-fused       
+          instructions to their fused (https://docs.nvidia.com/cuda/floating-point/#cuda-and-floating-point),           
+          higher-throughput equivalent, the achieved FP32 performance could be increased by up to 50% (relative to its  
+          current performance). Check the Source page to identify where this kernel executes FP32 instructions.         
+
